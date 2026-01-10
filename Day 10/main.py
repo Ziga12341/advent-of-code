@@ -132,17 +132,17 @@ def create_joltage_requirements_all_combination_candidates(joltage_levels: list[
     return sorted(all_wiring_combination[1:], key=len)
 
 
-print(create_joltage_requirements_all_combination_candidates([3, 5, 4, 7], [(3,), (3,), (3,), (3,), (3,), (3,), (1, 3), (1, 3), (1, 3), (1, 3), (2,), (2,), (2,), (2,), (2, 3), (2, 3), (2, 3), (2, 3), (0, 2), (0, 2), (0, 2), (0, 1), (0, 1), (0, 1), (0, 1)]))
-print(len(create_joltage_requirements_all_combination_candidates([3, 5, 4, 7],
-                                                                 [(3,), (3,), (3,), (3,), (3,), (3,), (1, 3), (1, 3), (1, 3),
-                                                                  (1, 3), (2,), (2,), (2,), (2,), (2, 3), (2, 3), (2, 3), (2, 3),
-                                                                  (0, 2), (0, 2), (0, 2), (0, 1), (0, 1), (0, 1), (0, 1)])))
-first_original_shema = [(3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)]
-new_shema = [(3,), (3,), (3,), (3,), (3,), (3,), (1, 3), (1, 3), (1, 3), (1, 3), (2,), (2,), (2,), (2,), (2, 3), (2, 3), (2, 3), (2, 3), (0, 2), (0, 2), (0, 2), (0, 1), (0, 1), (0, 1), (0, 1)]
-first_joltage_levels = [3, 5, 4, 7]
-
-new_shema = [(3,), (3,), (3,), (3,), (3,), (3,), (1, 3), (1, 3), (1, 3), (1, 3), (2,), (2,), (2,), (2,), (2, 3), (2, 3), (2, 3), (2, 3), (0, 2), (0, 2), (0, 2), (0, 1), (0, 1), (0, 1), (0, 1)]
-first_joltage_levels = [3, 5, 4, 7]
+# print(create_joltage_requirements_all_combination_candidates([3, 5, 4, 7], [(3,), (3,), (3,), (3,), (3,), (3,), (1, 3), (1, 3), (1, 3), (1, 3), (2,), (2,), (2,), (2,), (2, 3), (2, 3), (2, 3), (2, 3), (0, 2), (0, 2), (0, 2), (0, 1), (0, 1), (0, 1), (0, 1)]))
+# print(len(create_joltage_requirements_all_combination_candidates([3, 5, 4, 7],
+#                                                                  [(3,), (3,), (3,), (3,), (3,), (3,), (1, 3), (1, 3), (1, 3),
+#                                                                   (1, 3), (2,), (2,), (2,), (2,), (2, 3), (2, 3), (2, 3), (2, 3),
+#                                                                   (0, 2), (0, 2), (0, 2), (0, 1), (0, 1), (0, 1), (0, 1)])))
+# first_original_shema = [(3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)]
+# new_shema = [(3,), (3,), (3,), (3,), (3,), (3,), (1, 3), (1, 3), (1, 3), (1, 3), (2,), (2,), (2,), (2,), (2, 3), (2, 3), (2, 3), (2, 3), (0, 2), (0, 2), (0, 2), (0, 1), (0, 1), (0, 1), (0, 1)]
+# first_joltage_levels = [3, 5, 4, 7]
+# 
+# new_shema = [(3,), (3,), (3,), (3,), (3,), (3,), (1, 3), (1, 3), (1, 3), (1, 3), (2,), (2,), (2,), (2,), (2, 3), (2, 3), (2, 3), (2, 3), (0, 2), (0, 2), (0, 2), (0, 1), (0, 1), (0, 1), (0, 1)]
+# first_joltage_levels = [3, 5, 4, 7]
 
 def create_max_combination_of_new_wiring_buttons_for_joltage_levels(joltage_levels: list[int],
                                                                           original_button_wiring_schema: list[tuple[int]]):
@@ -157,22 +157,44 @@ def create_max_combination_of_new_wiring_buttons_for_joltage_levels(joltage_leve
             all_possible_buttons.append(button)
     return all_possible_buttons
 
-print(create_max_combination_of_new_wiring_buttons_for_joltage_levels(first_joltage_levels, first_original_shema))
-big_input_first_shema = read_lines(l)[119][1]
-big_input_first_joltage = read_lines(l)[119][2]
-big_input_shema_all_combinations = create_max_combination_of_new_wiring_buttons_for_joltage_levels(big_input_first_joltage, big_input_first_shema)
-print(big_input_first_shema)
-print(big_input_first_joltage)
-print(big_input_shema_all_combinations)
-print("new_shema_and_joltage_levels_the_same()", new_shema_and_joltage_levels_the_same(first_joltage_levels, [(3,), (1, 3), (1, 3), (1, 3), (2, 3), (2, 3), (2, 3), (0, 2), (0, 1), (0, 1)]))
+# print(create_max_combination_of_new_wiring_buttons_for_joltage_levels(first_joltage_levels, first_original_shema))
+# big_input_first_shema = read_lines(l)[119][1]
+# big_input_first_joltage = read_lines(l)[119][2]
+# big_input_shema_all_combinations = create_max_combination_of_new_wiring_buttons_for_joltage_levels(big_input_first_joltage, big_input_first_shema)
+# print(big_input_first_shema)
+# print(big_input_first_joltage)
+# print(big_input_shema_all_combinations)
+# print("new_shema_and_joltage_levels_the_same()", new_shema_and_joltage_levels_the_same(first_joltage_levels, [(3,), (1, 3), (1, 3), (1, 3), (2, 3), (2, 3), (2, 3), (0, 2), (0, 1), (0, 1)]))
 # for candidate in create_joltage_requirements_all_combination_candidates(big_input_first_joltage, big_input_shema_all_combinations):
 #     if new_shema_and_joltage_levels_the_same(big_input_first_joltage, candidate):
 #         print(candidate)
 
 def part_2(file_name):
-    ...
+    count_button_presses = 0
+    for light_diagram, button_wiring, joltage_requirements in read_lines(file_name):
+        # buggy implementation if more joltage has the same value
+        max_sorted_index = [joltage_requirements.index(joltage) for joltage in sorted(joltage_requirements)[::-1]]
+        # print(max_sorted_index)
+        button_shema_in_dict = get_buttons_dictionary_by_lights(button_wiring)
+        # print(button_shema_in_dict)
+        max_index_number = max_sorted_index[0]
+        # get which are all wiring for this number
+        all_possible_numbers_covered_in_this_max_index_of_joltage = {number for button in button_shema_in_dict[max_index_number] for number in button}
+        not_covered_indexes = {n for n in
+                             range(len(joltage_requirements))} - all_possible_numbers_covered_in_this_max_index_of_joltage
+        count_button_presses += joltage_requirements[max_index_number]
+        print(joltage_requirements[max_index_number])
+        # if there is not covered all elements just add next ones
+        if len(all_possible_numbers_covered_in_this_max_index_of_joltage) != len(joltage_requirements):
+            if len(not_covered_indexes) > 1:
+                print("!!!!!!!!!!!1 we have a problem that two values are missing!!!")
+                print(button_wiring, joltage_requirements, all_possible_numbers_covered_in_this_max_index_of_joltage, not_covered_indexes)
+            for not_cover_index in not_covered_indexes:
+                count_button_presses += joltage_requirements[not_cover_index]
+                # break
+    return count_button_presses
 
-
+print(part_2(s))
 def test_part_1():
     assert part_1(s) == 7
     assert part_1(l) == 390
@@ -188,3 +210,7 @@ if __name__ == "__main__":
     print(small_input)
     print("First part: ", part_1(l))
     print("Second part: ", part_2(l))
+
+# part 2 too low:
+# 12482
+# 12552
