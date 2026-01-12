@@ -42,12 +42,13 @@ def create_all_combination_of_button_wiring_schematics(button_wiring_schematics:
         for combo in all_wiring_combination:
             one_combination_of_button_shema.append(combo + [single_button])
         all_wiring_combination.extend(one_combination_of_button_shema)
+        
     # remove first empty element end sort all combination by length of buttons in one combination (smaller first)
     return sorted(all_wiring_combination[1:], key=len)
 
 
 print(create_all_combination_of_button_wiring_schematics(['a', 'b', 'c']))
-print(create_all_combination_of_button_wiring_schematics([(3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)]))
+print("create_all_combination_of_button_wiring_schematics: ",create_all_combination_of_button_wiring_schematics([(3,),(3,),(3,), (1, 3),  (1, 3),  (1, 3),  (2, 3), (2, 3), (2, 3)]))
 
 
 # from one combination get what indicator lights would turn on in true / false format [false, true, true, false]
@@ -73,7 +74,7 @@ def part_1(file_name):
                 count_button_presses += len(wiring_combination)
                 break
     return count_button_presses
-
+# from shema you get joltage combination - which lights are on
 def lights_on_from_shema_combination(joltage_levels: list[int],
                                                                           one_combination_of_button_shema: list[tuple[int]]):
     dynamic_shema_indicator_lights = [0] * len(joltage_levels)
@@ -83,6 +84,7 @@ def lights_on_from_shema_combination(joltage_levels: list[int],
     return dynamic_shema_indicator_lights
 print(lights_on_from_shema_combination([3,5,4,7], [(3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)]))
 
+# if new shema meet joltage lever return true
 def new_shema_and_joltage_levels_the_same(joltage_levels: list[int],
                                                                           one_combination_of_button_shema: list[tuple[int]]):
     return lights_on_from_shema_combination(joltage_levels, one_combination_of_button_shema) == joltage_levels
@@ -169,6 +171,14 @@ def create_max_combination_of_new_wiring_buttons_for_joltage_levels(joltage_leve
 #     if new_shema_and_joltage_levels_the_same(big_input_first_joltage, candidate):
 #         print(candidate)
 
+print("!!!START another approach!!!")
+
+# key point is that i would like to calculate resultat with explersions
+# i know how the sum of each joltage integer and i know which buttons are involved in this joltage
+# now i will generate expressions
+
+print("!!!FINISH another approach!!!")
+
 def part_2(file_name):
     count_button_presses = 0
     for light_diagram, button_wiring, joltage_requirements in read_lines(file_name):
@@ -183,12 +193,12 @@ def part_2(file_name):
         not_covered_indexes = {n for n in
                              range(len(joltage_requirements))} - all_possible_numbers_covered_in_this_max_index_of_joltage
         count_button_presses += joltage_requirements[max_index_number]
-        print(joltage_requirements[max_index_number])
+        # print(joltage_requirements[max_index_number])
         # if there is not covered all elements just add next ones
         if len(all_possible_numbers_covered_in_this_max_index_of_joltage) != len(joltage_requirements):
-            if len(not_covered_indexes) > 1:
-                print("!!!!!!!!!!!1 we have a problem that two values are missing!!!")
-                print(button_wiring, joltage_requirements, all_possible_numbers_covered_in_this_max_index_of_joltage, not_covered_indexes)
+            # if len(not_covered_indexes) > 1:
+                # print("!!!!!!!!!!!1 we have a problem that two values are missing!!!")
+                # print(button_wiring, joltage_requirements, all_possible_numbers_covered_in_this_max_index_of_joltage, not_covered_indexes)
             for not_cover_index in not_covered_indexes:
                 count_button_presses += joltage_requirements[not_cover_index]
                 # break
@@ -208,6 +218,7 @@ if __name__ == "__main__":
     small_input = read_lines(s)
     large_input = read_lines(l)
     print(small_input)
+    print(large_input)
     print("First part: ", part_1(l))
     print("Second part: ", part_2(l))
 
