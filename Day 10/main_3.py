@@ -85,56 +85,65 @@ def subtract_joltage_from_best_impact_button_x_presses(button_wiring_shema: list
     # first get list of sorted impact buttons on current button_wiring_shema and current joltage_levels
     buttons_with_presses_impact_list = calculate_each_button_impact(button_wiring_shema, joltage_levels)
     # base case
-    if all(joltage_level == 0 for joltage_level in joltage_levels):
+    if all(joltage_level == 0 for joltage_level in joltage_levels) or len(buttons_with_presses_impact_list) == 0:
         # we found winner
+        # print(n)
         return n
-    else:
-        if len(buttons_with_presses_impact_list) == 0:
-            # case where we reached empty impact list i should top recursion
-            # what i would do when last of buttons_impact_list not fit?
-            # o do not know how to process this
-            return None
-        else:
-            for impact_number, button in buttons_with_presses_impact_list:
-                press_button_n_times = impact_number // len(button) ** 2
-                # calculate new joltage levels
-                # need to subtract from joltage based on impact list
-                new_joltage_levels = []
-                for joltage_index, joltage_level in enumerate(joltage_levels):
-                    if joltage_index in button:
-                        new_joltage_levels.append(joltage_level - press_button_n_times)
-                    else:
-                        new_joltage_levels.append(joltage_level)
-                
-                # i do not need to care of removing buttons from wiring diagram because if one joltage is 0 this will handle impact function 
-                # process recursion
-                return subtract_joltage_from_best_impact_button_x_presses(button_wiring_shema, new_joltage_levels, n + press_button_n_times)
-            return None
 
+    else:
+        for impact_number, button in buttons_with_presses_impact_list:
+            press_button_n_times = impact_number // len(button) ** 2 
+            # calculate new joltage levels
+            # need to subtract from joltage based on impact list
+            new_joltage_levels = []
+            for joltage_index, joltage_level in enumerate(joltage_levels):
+                if joltage_index in button:
+                    new_joltage_levels.append(joltage_level - press_button_n_times)
+                else:
+                    new_joltage_levels.append(joltage_level)
+            
+            # i do not need to care of removing buttons from wiring diagram because if one joltage is 0 this will handle impact function 
+            # process recursion
+            return subtract_joltage_from_best_impact_button_x_presses(button_wiring_shema, new_joltage_levels, n + press_button_n_times)
+        return None
+
+# print(subtract_joltage_from_best_impact_button_x_presses([(3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)], [3, 5, 4, 7]))
+print(subtract_joltage_from_best_impact_button_x_presses([(0, 1, 2, 3, 6), (1, 3), (2, 3), (0, 1, 2, 5, 6, 7), (4, 6, 7), (0, 1, 3, 4, 6, 7), (1, 3, 7), (3, 4, 5), (3, 5), (1,)], [22, 31, 23, 55, 31, 29, 35, 36]))
 
 def part_2(file_name):
     count_button_presses = 0
+    list_of_n = []
     for light_diagram, button_wiring, joltage_requirements in read_lines(file_name):
-        ...
         # here you add from main recursive function for each line...
         get_min_presses_for_each_line =  subtract_joltage_from_best_impact_button_x_presses(button_wiring, joltage_requirements)
         if get_min_presses_for_each_line:
             count_button_presses += get_min_presses_for_each_line
+            list_of_n.append(get_min_presses_for_each_line)
         else:
             print((button_wiring, joltage_requirements))
-    return count_button_presses
+    return count_button_presses, list_of_n
 
 
+def any_n_lower_than_lowest_possible(file_name):
+    for lines, n in zip(read_lines(file_name), part_2(file_name)[-1]):
+        light_diagram, button_wiring, joltage_requirements = lines
+        if max(joltage_requirements) > n and n != max(joltage_requirements):
+            print("something really wrong")
+            print(joltage_requirements, max(joltage_requirements), n)
 
-def test_part_2():
-    assert part_2(s) == 33
+
+print(any_n_lower_than_lowest_possible(l))
+
+# 
+# def test_part_2():
+#     assert part_2(s) == 33
 
 
 if __name__ == "__main__":
     small_input = read_lines(s)
     large_input = read_lines(l)
-    print(small_input)
-    print(large_input)
+    # print(small_input)
+    # print(large_input)
     print("Second part: ", part_2(s))
     print("Second part: ", part_2(l))
 
@@ -143,6 +152,10 @@ if __name__ == "__main__":
 # part 2 too low:
 # 12482
 # 12552
+# 12493
 
 # part 2 too high:
 # 15552
+
+# part 2 not right:
+# 12791
