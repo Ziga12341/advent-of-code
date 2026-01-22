@@ -6,6 +6,7 @@ for this approach i need calculation of impact one button has len button with nu
 import math
 from collections import defaultdict
 from functools import lru_cache
+from sys import implementation
 
 s = "small_input.txt"
 l = "input.txt"
@@ -40,14 +41,14 @@ def read_lines(file_name: str) -> list:
 # ---- reading lines above ---
 
 # each joltage level (light) is key, values are set of buttons that affect this joltage level (light)
-def get_buttons_dictionary_by_lights(button_wiring_shema: list[tuple[int]]):
+def get_buttons_dictionary_by_lights(button_wiring_shema: tuple):
     dict_of_buttons_by_lights = defaultdict(set)
     for button in button_wiring_shema:
         for light in button:
             dict_of_buttons_by_lights[light].add(button)
     return dict_of_buttons_by_lights
 
-print(get_buttons_dictionary_by_lights([(3,), (3,), (3,), (3,), (3,), (1, 3), (2,), (0, 2), (0, 1)]))
+print(get_buttons_dictionary_by_lights(((3,), (3,), (3,), (3,), (3,), (1, 3), (2,), (0, 2), (0, 1))))
 
 # is it possible to finish from this joltage and reach 0 joltage level on each light
 def joltage_reachable(max_pressed_buttons:list, joltage_levels: tuple):
@@ -63,6 +64,31 @@ def joltage_reachable(max_pressed_buttons:list, joltage_levels: tuple):
 
 print(joltage_reachable([(22, (0, 1, 2, 3, 6)), (31, (1, 3)), (23, (2, 3)), (22, (0, 1, 2, 5, 6, 7)), (31, (4, 6, 7)), (22, (0, 1, 3, 4, 6, 7)),
      (31, (1, 3, 7)), (29, (3, 4, 5)), (29, (3, 5)), (31, (1,))], (22, 31, 23, 55, 31, 29, 35, 36)))
+
+def valid_joltage(button_wiring_shema: tuple, joltage_levels: tuple):
+    buttons_impact_light = get_buttons_dictionary_by_lights(button_wiring_shema)
+    for i, joltage_level in enumerate(joltage_levels):
+        # check which button can press first light (and then next)
+        set_of_buttons_that_affect_this_joltage_level = buttons_impact_light[i]
+        max_presses_possible_for_this_joltage_level_light = 0
+        for button in set_of_buttons_that_affect_this_joltage_level:
+            # iterate over this set of buttons that effect this light
+            # if all of buttons from set can't press joltage level required for this light than we failed
+            # check for each button how many times can possible be pressed for this joltage level require
+            if button == (i,):
+                # case where this button can be pressed as many times as you want - no limitations from effecting other lights 
+                max_presses_possible_for_this_joltage_level_light += joltage_level
+            else:
+                max_presses_possible_for_this_joltage_level_light += min(joltage_levels[light] for light in button if light != i)
+        if max_presses_possible_for_this_joltage_level_light < joltage_level:
+            return False
+        max_presses_possible_for_this_joltage_level_light = 0
+    return True
+
+print('valid_joltage', valid_joltage(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)), (8, 0, 1, 1)))
+print('valid_joltage', valid_joltage(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)), (3, 0, 4, 2)))
+
+                    
 # implement main logic script for getting impact list sorted by biggest options for valid presses in one cycle
 # calculate impact from len(button) and number of presses to this button
 
@@ -101,8 +127,8 @@ def calculate_each_button_impact(button_wiring_shema: tuple, joltage_levels: tup
         return sorted(buttons_with_impact_numbers)[::-1]
 
 
-print(calculate_each_button_impact(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)), ((3, 5, 4, 7))))
-print(calculate_each_button_impact(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)), ((8, 0, 1, 1))))
+print('calculate_each_button_impact', calculate_each_button_impact(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)), ((3, 5, 4, 7))))
+print('calculate_each_button_impact', calculate_each_button_impact(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)), ((8, 0, 1, 1))))
 
 def calculate_next_step(button_wiring_shema: tuple[tuple[int]], joltage_levels_with_n: tuple[tuple, int]):
     joltage_level_with_all_children = {}
@@ -122,8 +148,10 @@ def calculate_next_step(button_wiring_shema: tuple[tuple[int]], joltage_levels_w
                 else:
                     new_joltage_levels.append(joltage_level)
             # check if it is possible to finish in (0,0,0,0)
-            # figure out how to know this??
-            new_joltage_with_button_pressed.append((tuple(new_joltage_levels), press_button_n_times + n))
+            if valid_joltage(button_wiring_shema, tuple(new_joltage_levels)):
+                new_joltage_with_button_pressed.append((tuple(new_joltage_levels), press_button_n_times + n))
+            # else:
+            #     print("do not add new joltage level because it is not valid")
         joltage_level_with_all_children[(tuple(joltage_levels), n)] = new_joltage_with_button_pressed
         return joltage_level_with_all_children
     return False
@@ -159,29 +187,29 @@ def all_paths(button_wiring_shema: list[tuple[int]], joltage_levels_with_n: tupl
             
         
 # print(all_paths([(3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)], ((3, 5, 4, 7), 0)))
-
-def simple_recursion(button_wiring_shema: list[tuple[int]], joltage_levels_with_n: tuple[tuple, int],lst=None, visited=None):
-    if lst is None:
-        lst = []
-    if visited is None:
-        visited = set()
-    print(joltage_levels_with_n)
-    if joltage_levels_with_n[0] == (0,) * len(joltage_levels_with_n[0]):
-        lst.append(joltage_levels_with_n[1])
-        return joltage_levels_with_n[1]
-    elif len(lst) == 10:
-        return lst
-    else:
-        if joltage_levels_with_n not in visited:
-            visited.add(joltage_levels_with_n)
-            for j in calculate_next_step(button_wiring_shema, joltage_levels_with_n)[joltage_levels_with_n]:
-                result = (simple_recursion(button_wiring_shema, j, lst, visited))
-                if result is not None:
-                    return result
-        return None
+# 
+# def simple_recursion(button_wiring_shema: list[tuple[int]], joltage_levels_with_n: tuple[tuple, int],lst=None, visited=None):
+#     if lst is None:
+#         lst = []
+#     if visited is None:
+#         visited = set()
+#     print(joltage_levels_with_n)
+#     if joltage_levels_with_n[0] == (0,) * len(joltage_levels_with_n[0]):
+#         lst.append(joltage_levels_with_n[1])
+#         return joltage_levels_with_n[1]
+#     elif len(lst) == 10:
+#         return lst
+#     else:
+#         if joltage_levels_with_n not in visited:
+#             visited.add(joltage_levels_with_n)
+#             for j in calculate_next_step(button_wiring_shema, joltage_levels_with_n)[joltage_levels_with_n]:
+#                 result = (simple_recursion(button_wiring_shema, j, lst, visited))
+#                 if result is not None:
+#                     return result
+#         return None
 
 @lru_cache(maxsize=None)
-def simple_recursion(button_wiring_shema: tuple[tuple[int]], joltage_levels_with_n: tuple[tuple, int]):
+def simple_recursion(button_wiring_shema: tuple, joltage_levels_with_n: tuple):
 
     # print(joltage_levels_with_n)
 
@@ -203,9 +231,15 @@ def simple_recursion(button_wiring_shema: tuple[tuple[int]], joltage_levels_with
 
 print(simple_recursion(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)), ((3, 5, 4, 7), 0)))
 print(simple_recursion(((0, 1), (2, 3), (1,), (1, 2, 3)), ((12, 15, 12, 12), 0)))
+print(simple_recursion(((0, 1), (2, 3), (0, 2, 3)), ((40, 20, 23, 23), 0)))
+print(simple_recursion(((1, 2, 4), (3,), (4,), (0, 3, 4), (2, 4)), ((12, 5, 147, 24, 171), 0)))
+print(simple_recursion(((3, 4, 5), (0, 2, 4), (0, 2, 3, 4), (0, 1, 3, 4), (0, 4, 5), (4,), (1, 2, 4, 5), (0, 1, 2, 4)), ((31, 23, 12, 29, 47, 12), 0)))
+print(simple_recursion(((0, 2, 3), (2,), (1, 2, 4)), ((14, 20, 52, 14, 20), 0)))
+print()
+print(calculate_next_step(((0, 1), (2, 3), (1,), (1, 2, 3)), ((0, 3, 12, 12), 12)))
 # i get None for this bigger set - joltage
 print(calculate_next_step(((0, 1, 2, 3, 6), (1, 3), (2, 3), (0, 1, 2, 5, 6, 7), (4, 6, 7), (0, 1, 3, 4, 6, 7), (1, 3, 7), (3, 4, 5), (3, 5), (1,)), ((22, 31, 23, 55, 31, 29, 35, 36), 0)))
-print(simple_recursion(((0, 1, 2, 3, 6), (1, 3), (2, 3), (0, 1, 2, 5, 6, 7), (4, 6, 7), (0, 1, 3, 4, 6, 7), (1, 3, 7), (3, 4, 5), (3, 5), (1,)), ((22, 31, 23, 55, 31, 29, 35, 36), 0)))
+# print(simple_recursion(((0, 1, 2, 3, 6), (1, 3), (2, 3), (0, 1, 2, 5, 6, 7), (4, 6, 7), (0, 1, 3, 4, 6, 7), (1, 3, 7), (3, 4, 5), (3, 5), (1,)), ((22, 31, 23, 55, 31, 29, 35, 36), 0)))
 # print(simple_recursion(((2, 4, 9), (0, 2, 3, 4, 5, 6, 7, 8), (0, 1, 3), (2, 3, 7, 8), (0, 1, 2, 6, 8), (4, 5), (0, 3, 5, 6, 9), (1, 5, 7, 8), (1, 2, 3, 4, 8), (0, 1, 2, 4, 5, 6, 9), (0, 1, 2, 3, 4, 6, 9)), ((239, 247, 254, 255, 237, 25, 219, 21, 34, 228), 0)))
 
 def part_2(file_name):
@@ -222,6 +256,27 @@ def part_2(file_name):
     return count_button_presses, list_of_n
 
 print(part_2(s))
+
+def lights_to_buttons(file_name):
+    count_button_presses = 0
+    list_of_n = []
+    for light_diagram, button_wiring, joltage_requirements in read_lines(file_name):
+        print(joltage_requirements)
+        print(button_wiring)
+        for key, value in get_buttons_dictionary_by_lights(button_wiring).items():
+            print(f"{key}: {value}")
+        print()
+
+print(lights_to_buttons(l))
+print(lights_to_buttons(s))
+def test_part_2():
+    assert part_2(s) == 33
+    assert simple_recursion(((0, 1), (2, 3), (1,), (1, 2, 3)), ((12, 15, 12, 12), 0)) == 27
+    assert simple_recursion(((0, 1), (2, 3), (0, 2, 3)), ((40, 20, 23, 23), 0)) == 43
+    assert simple_recursion(((0, 2, 3, 4), (2, 3), (0, 4), (0, 1, 2), (1, 2, 3, 4)), ((7, 5, 12, 7, 2), 0)) == 12
+    assert simple_recursion(((0, 1, 2, 3, 4), (0, 3, 4), (0, 1, 2, 4, 5), (1, 2)), ((10, 11, 11, 5, 10, 5), 0)) == 11
+    assert simple_recursion(((1, 2, 4), (3,), (4,), (0, 3, 4), (2, 4)), ((12, 5, 147, 24, 171), 0)) == 183
+
 if __name__ == "__main__":
     small_input = read_lines(s)
     large_input = read_lines(l)
@@ -237,5 +292,13 @@ if __name__ == "__main__":
 # 12482
 # 12552
 
+
 # part 2 too high:
 # 15552
+
+
+# this one are none in current implementation 
+# (((1, 2, 6), (0,), (1, 2, 3, 4, 6, 7), (1, 5, 7), (1, 3, 6, 7), (0, 1, 2, 3, 4, 5), (0, 2, 3, 7), (1, 3, 5, 6, 7), (2, 4, 5, 6)), (43, 57, 67, 48, 38, 58, 43, 55))
+# (((0, 1, 2, 3), (0, 3, 5), (1, 2, 4), (0, 2, 3, 4), (1, 3, 4, 5, 6), (1, 2, 4, 5, 6), (2, 3, 5, 6), (0, 2, 3, 5, 6)), (32, 34, 55, 52, 28, 56, 42))
+# (((0, 1, 3, 4, 5, 7), (1, 2, 3, 4, 6, 8, 9), (0, 1, 3, 4, 5, 9), (5, 8), (3, 4, 5), (0, 2, 5, 6, 8), (0, 2, 3, 4, 9), (0, 2, 4, 6, 7, 9), (0, 1, 2, 3, 5, 7, 9)), (90, 48, 77, 72, 72, 70, 40, 58, 32, 65))
+# (((0, 1, 2, 5, 6), (4, 6), (0, 2, 3, 4, 5, 6), (0, 6), (0, 2, 3), (0, 1, 3, 4, 5), (1, 5, 6)), (50, 27, 41, 35, 35, 40, 47))
