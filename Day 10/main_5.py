@@ -49,7 +49,7 @@ def get_buttons_dictionary_by_lights(button_wiring_shema: tuple):
             dict_of_buttons_by_lights[light].add(button)
     return dict_of_buttons_by_lights
 
-print(get_buttons_dictionary_by_lights(((3,), (3,), (3,), (3,), (3,), (1, 3), (2,), (0, 2), (0, 1))))
+print(get_buttons_dictionary_by_lights(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1))))
 
 # is it possible to finish from this joltage and reach 0 joltage level on each light
 def joltage_reachable(max_pressed_buttons:list, joltage_levels: tuple):
@@ -138,7 +138,15 @@ def get_min_lights_from_button(button: tuple, button_wiring_shema:tuple):
     return min(get_pressed_light_in_all_wiring_button_diagram[light] for light in button)
 
 print("get_min_lights_from_button", get_min_lights_from_button((0, 2), ((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1))))    
-    
+
+# returns index out of range if there is no more buttons
+def get_buttons_impacting_minimum_lights(button_wiring_shema:tuple):
+    button_wiring_shema_in_dict = get_buttons_dictionary_by_lights(button_wiring_shema)
+    # sort values form button wiring in dict and sort it by len of set
+    return sorted([value for key, value in button_wiring_shema_in_dict.items()], key=len)[0]
+
+print("get_buttons_impacting_minimum_lights", get_buttons_impacting_minimum_lights(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1))))
+
 # todo: implement press of two buttons together
 
 # implement main logic script for getting impact list sorted by biggest options for valid presses in one cycle
@@ -149,7 +157,8 @@ print("get_min_lights_from_button", get_min_lights_from_button((0, 2), ((3,), (1
 # this function return list of all buttons which has biggest impact first
 #
 
-                    
+# possible optimization to calculate impact only for one group of buttons which impact only one (most important) light
+# this will shorter the list of all impacts...
 def calculate_each_button_impact(button_wiring_shema: tuple, joltage_levels: tuple) -> list[
     tuple[int, tuple[int]]] | bool:
 
@@ -190,6 +199,61 @@ def calculate_each_button_impact(button_wiring_shema: tuple, joltage_levels: tup
 print('calculate_each_button_impact', calculate_each_button_impact(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)), ((3, 5, 4, 7))))
 print('calculate_each_button_impact', calculate_each_button_impact(((0, 1, 2, 3, 4), (0, 3, 4), (0, 1, 2, 4, 5), (1, 2)), (10, 11, 11, 5, 10, 5)))
 print('calculate_each_button_impact', calculate_each_button_impact(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)), ((8, 0, 1, 1))))
+
+# i do not use this because it do not pass tests
+def calculate_biggest_joltage_button_impact(button_wiring_shema: tuple, joltage_levels: tuple) -> list[
+    tuple[int, tuple[int]]] | bool:
+
+
+    # find buttons that affect light with biggest joltage - list of all indexes
+    max_joltage_indexes = [max_index for max_index in joltage_levels if max_index == max(joltage_levels)]
+    buttons_by_lights = get_buttons_dictionary_by_lights(button_wiring_shema)
+    sets_of_all_buttons_affect_max_light = set()
+    for one_joltage_max_index in max_joltage_indexes:
+        for i, joltage_level in enumerate(joltage_levels):
+            if joltage_level == one_joltage_max_index:                
+                for button in buttons_by_lights[i]:
+                    sets_of_all_buttons_affect_max_light.add(button)
+    
+    
+    buttons_with_impact_numbers = []
+    buttons_max_pressed = []
+    buttons_min_presses_dict = get_min_presses_for_button(button_wiring_shema, joltage_levels)
+    # buttons_to_calculate_impact = get_buttons_impacting_minimum_lights(button_wiring_shema)
+    for button in button_wiring_shema:
+        if button in sets_of_all_buttons_affect_max_light:
+            min_light_joltage = math.inf
+            for light in button:
+                calculate_joltage_for_particular_light = joltage_levels[light]
+                if calculate_joltage_for_particular_light < min_light_joltage:
+                    min_light_joltage = calculate_joltage_for_particular_light
+            # you get how many presses can possible this button do from joltage levels (if joltage level for (0,) is 5 and this is smallest joltage than return this min
+            # iterate from this min for each button that you get all possible joltage levels
+            buttons_max_pressed.append((min_light_joltage, button))
+            
+            # get min pressed for each button
+            button_min_presses = buttons_min_presses_dict[button]
+            
+            min_lights_in_button_from_button_wiring_shema = get_min_lights_from_button(button, button_wiring_shema)
+            # can add impact to if there is less buttons possible for one number than we should process this one first
+            for each_joltage_level in range(button_min_presses, min_light_joltage + 1):
+                # i just decided to take len(button) * len(button) for len to have bigger impact - it is important that buttons that effect multiple lights to try first
+                # this is just my practical decision - it may be bugged?
+                buttons_with_impact_numbers.append((each_joltage_level * (len(button) ** 2) * (10 ** 2 - min_lights_in_button_from_button_wiring_shema ** 2), button))
+
+    # if you can't press as many times as joltage on each light from all buttons together than this is not valid joltage
+    # if there is no candidate - dead end
+    # if not buttons_with_impact_numbers or not joltage_reachable(buttons_max_pressed, joltage_levels):
+    #     # print(f"can't complete from this joltage: {joltage_levels}")
+    #     return False
+    # else:
+    # i return sorted impact (from this you can calculate button pressed (impact / len(button) ** 2) and actual button
+    return sorted(buttons_with_impact_numbers)[::-1]
+
+
+print('calculate_biggest_joltage_button_impact', calculate_biggest_joltage_button_impact(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)), ((3, 5, 4, 7))))
+print('calculate_biggest_joltage_button_impact', calculate_biggest_joltage_button_impact(((0, 1, 2, 3, 4), (0, 3, 4), (0, 1, 2, 4, 5), (1, 2)), (10, 11, 11, 5, 10, 5)))
+print('calculate_biggest_joltage_button_impact', calculate_biggest_joltage_button_impact(((3,), (1, 3), (2,), (2, 3), (0, 2), (0, 1)), ((8, 0, 1, 1))))
 
 def calculate_new_joltage_levels(button:tuple, press_button_n_times:int, joltage_levels: tuple):
     new_joltage_levels = []
@@ -352,7 +416,7 @@ print(calculate_next_step(((0, 1, 2, 3, 6), (1, 3), (2, 3), (0, 1, 2, 5, 6, 7), 
 # print("simple_recursion returns"
 #       " none: ", simple_recursion(((1, 2, 6), (0,), (1, 2, 3, 4, 6, 7), (1, 5, 7), (1, 3, 6, 7), (0, 1, 2, 3, 4, 5), (0, 2, 3, 7), (1, 3, 5, 6, 7), (2, 4, 5, 6)), ((43, 57, 67, 48, 38, 58, 43, 55), 0)))
 
-
+# print(simple_recursion(((2,3,4,6), (2,5), (1,3,4,5,6), (1,2,5,6), (0,5,6), (0,1,2,3,4,6), (1,2,3,5,6), (1,3,4,6), (0,2,3,4,5,6)), ((23,42,62,53,35,62,74), 0)))
 
 # not the right way!
 def max_joltage_has_all_lights(button_wiring: tuple, joltage_levels: tuple):
@@ -437,7 +501,6 @@ if __name__ == "__main__":
     print("Second part: ", part_2(l))
 
 
-
 # part 2 too low:
 # 12482
 # 12552
@@ -457,3 +520,7 @@ if __name__ == "__main__":
 # ---
 # problematic: 
 # (42, 57, 4, 66, 46, 38, 23, 36, 50)
+
+
+# this one did not complete for whole day:
+# we are at joltage: (50, 78, 50, 76, 47, 52, 78, 79, 74) current count in 2551
