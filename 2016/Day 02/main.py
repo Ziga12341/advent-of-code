@@ -1,5 +1,4 @@
 import unittest
-from collections import Counter
 
 s = "small_input.txt"
 l = "input.txt"
@@ -92,10 +91,6 @@ def next_step_part_2(direction: str, previous_button_pressed: str = "5") -> str:
     return positions_to_buttons_part_2[x0, y0]
 
 
-small_input: list[str] = read_lines(s)
-large_input: list[str] = read_lines(l)
-
-
 def part_1(file_name: str) -> int:
     final_number = ""
     # starting number; each iteration start where you stayed
@@ -108,14 +103,14 @@ def part_1(file_name: str) -> int:
 
 
 def part_2(file_name):
-    final_buttons = ""
+    bathroom_code = ""
     # starting number; each iteration start where you stayed
     current_button = "5"
     for line in read_lines(file_name):
         for direction in line:
             current_button = next_step_part_2(direction, current_button)
-        final_buttons += current_button
-    return final_buttons
+        bathroom_code += current_button
+    return bathroom_code
 
 
 print("First part: ", part_1(l))
@@ -124,7 +119,6 @@ print("Second part: ", part_2(l))
 
 class TestFunctions(unittest.TestCase):
     def setUp(self):
-        self.small_input: list[str] = read_lines(s)
         self.s = "small_input.txt"
         self.l = "input.txt"
 
