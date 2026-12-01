@@ -1,5 +1,4 @@
 import unittest
-from os import times
 from pathlib import Path
 from collections import Counter
 from math import prod
@@ -19,11 +18,9 @@ def part_1(lines: list[str]) -> int:
     return prod(int(id) for counter, id in sorted((counter, id) for id, counter in Counter(lines).items())[-3:])
 
 
-print(part_1(read_lines(INPUT)))
-
-
 def part_2(lines: list[str]) -> int | str:
-    ...
+    # same as part one just take first sorted one
+    return prod(int(id) for counter, id in sorted((counter, id) for id, counter in Counter(lines).items())[:3])
 
 
 class TestFunctions(unittest.TestCase):
@@ -36,7 +33,8 @@ class TestFunctions(unittest.TestCase):
         self.assertEqual(part_1(self.large), 208811148)
 
     def test_part_2(self) -> None:
-        self.assertEqual(part_2(self.small), None)
+        self.assertEqual(part_2(self.small), 193050)
+        self.assertEqual(part_2(self.large), 36672000)
 
 
 if __name__ == "__main__":
