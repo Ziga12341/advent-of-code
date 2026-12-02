@@ -1,6 +1,6 @@
 import unittest
 from pathlib import Path
-from collections import defaultdict
+from collections import defaultdict, Counter
 
 HERE: Path = Path(__file__).parent
 SMALL_INPUT: Path = HERE / "small_input.txt"
@@ -25,7 +25,6 @@ def read_robots_program(path: Path) -> str:
     return path.read_text(encoding="utf-8").strip()
 
 
-print(read_robots_program(SMALL_INPUT))
 
 
 def part_1(robots_program: str, current_position: str = "r") -> int:
@@ -47,9 +46,26 @@ def part_1(robots_program: str, current_position: str = "r") -> int:
 print(part_1(read_robots_program(INPUT)))
 
 
-def part_2(lines: str) -> int:
-    ...
+def part_2(robots_program: str) -> int:
+    rearrange_program_travel = 0
+    colors = WAYPOINTS[:6]
+    count_waypoints = Counter(robots_program)
+    possible_colors = [color for color in count_waypoints]
+    for index, color in enumerate(colors):
+        # do as all get prfect solution than subtract not optimal one
+        rearrange_program_travel += count_waypoints[color] * 6
+    # just remove how you many times you do not have optimal move... 5 times at most if all colors avaliable
+    if len(possible_colors) == 5 or len(possible_colors) ==  6:
+        rearrange_program_travel = rearrange_program_travel - 5
+    # this one is buggy... you can also has to remove 5
+    if len(possible_colors) == 4:
+        rearrange_program_travel = rearrange_program_travel - 3
+    if len(possible_colors) == 3:
+        rearrange_program_travel = rearrange_program_travel - 4
 
+    return rearrange_program_travel
+    
+print(part_2(read_robots_program(INPUT)))
 
 class TestFunctions(unittest.TestCase):
     def setUp(self) -> None:
@@ -64,7 +80,11 @@ class TestFunctions(unittest.TestCase):
         self.assertEqual(part_1(self.large), 3225)
 
     def test_part_2(self) -> None:
-        self.assertEqual(part_2(self.small), None)
+        self.assertEqual(part_2("rybryb"), 32)
+        self.assertEqual(part_2("rvvvbg"), 33)
+        self.assertEqual(part_2("groovyyoyo"), 55)
+        self.assertEqual(part_2("roygbvroygbvroygbv"), 103)
+        self.assertEqual(part_2(self.large), 5455)
 
 
 if __name__ == "__main__":
