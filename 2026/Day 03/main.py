@@ -40,10 +40,41 @@ def part_1(file_path: Path) -> int | str:
 
 print("First part: ", part_1(INPUT))
 
-
-def part_2(lines: list[str]) -> int | str:
-    ...
-
+# we are going down only one way and takes second candidates optimally only possible once and not taking the once which are directly under first tree (diff only y) just not to count them twice
+def part_2(file_path: Path) -> int | str:
+    count_squares = 0
+    # get where are all trees
+    forest_map = read_forest_map(file_path)
+    all_tree_positions = tree_positions(file_path)
+    for line_index, forest_line in enumerate(forest_map):
+        for first_index, first_position_element in enumerate(forest_line):
+            if first_position_element == "#":
+                # we get all trees in first line
+                # now we look only for second tree and we look right + 1 and down from first tree in a set of all trees
+                for second_tree_candidates in {(x, y) for x, y in all_tree_positions if x > first_index and y >= line_index}:
+                    # here we get all candidates for second tree
+                    # now we calculate diff from first to second
+                    x2, y2 = second_tree_candidates
+                    x_diff_first = x2 - first_index
+                    y_diff_first = y2 - line_index
+                    # here we need to calculate diff for third tree and forth tree and figure out if they are also in candidates
+                    # for second x become y and y become -x
+                    x_diff_second = -y_diff_first
+                    y_diff_second = x_diff_first
+                    # third become as first but all negative
+                    x_diff_third = -x_diff_first
+                    y_diff_third = -y_diff_first
+                    # now we establish third and forth tree and check if they are in all trees
+                    third_tree_candidate = x2 + x_diff_second, y2 + y_diff_second
+                    x3, y3 = third_tree_candidate
+                    fourth_tree_candidate = x3 + x_diff_third, y3 + y_diff_third
+                    if third_tree_candidate in all_tree_positions and fourth_tree_candidate in all_tree_positions:
+                        count_squares += 1
+    return count_squares
+                    
+                    
+                    
+print("Second part: ",part_2(INPUT))
 
 class TestFunctions(unittest.TestCase):
     def setUp(self) -> None:
@@ -55,7 +86,8 @@ class TestFunctions(unittest.TestCase):
         self.assertEqual(part_1(INPUT), 290)
 
     def test_part_2(self) -> None:
-        self.assertEqual(part_2(self.small), None)
+        self.assertEqual(part_2(SMALL_INPUT), 6)
+        self.assertEqual(part_2(INPUT), 1115)
 
 
 if __name__ == "__main__":
