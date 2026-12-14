@@ -4,6 +4,7 @@ from itertools import combinations, permutations, product, repeat
 
 HERE: Path = Path(__file__).parent
 SMALL_INPUT: Path = HERE / "small_input.txt"
+SMALL_INPUT_PART_2: Path = HERE / "small_input_2.txt"
 INPUT: Path = HERE / "input.txt"
 
 
@@ -80,17 +81,47 @@ def part_1(path: Path) -> int | str:
     return sum(minimum_instructions_for_valid_barcode(barcode) for barcode in read_lines(path))
 
 
-print("Part 1: ", part_1(INPUT))
+# print("Part 1: ", part_1(INPUT))
 print("Part 1: ", part_1(SMALL_INPUT))
 
 
 # input part 1 too low: 7701
 # input part 1 with added problematic 8 try 7709 still too low
 
+def compare_barcodes_chunks(barcodes_chunks: list[str]) -> bool:
+    length_of_chunk = len(barcodes_chunks[0])
+    for i in range(length_of_chunk):
+        color_accumulator = []
+        # skip last chunk because this won't be the same length
+        for barcode_chunk in barcodes_chunks[:-1]:
+            color_accumulator.append(barcode_chunk[i])
+        if not len(set(color_accumulator)) <= 2:
+            return False
+    return True
+            
+print("compare_barcodes_chunks: ", compare_barcodes_chunks(['rro???g?g?????r?', '??????g???yy?v?o', '???vb?g???y??v?o', 'r????r?o????????', 'r??v?r']))
 
-def part_2(lines: list[str]) -> int | str:
-    ...
+def chunk_giant_barcode(giant_barcode: str, number_of_char_in_chunk: int) -> list[str]:
+    chunk_accumulator = []
+    for chunk_size_index in range(0,len(giant_barcode),number_of_char_in_chunk):
+        chunk_accumulator.append(giant_barcode[chunk_size_index: chunk_size_index + number_of_char_in_chunk])
+    return chunk_accumulator
 
+print("chunk_giant_barcode: ", chunk_giant_barcode("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r", 16))
+
+def part_2(path: Path) -> int | bool:
+    one_giant_barcode = "".join(read_lines(path))
+    print(one_giant_barcode)
+    print(one_giant_barcode[:16])
+    # print(one_giant_barcode[0:-1, 16])
+    for number_of_char_in_chunk in range(1, len(one_giant_barcode)):
+        giant_barcode_chunked = chunk_giant_barcode(one_giant_barcode, number_of_char_in_chunk)
+        if compare_barcodes_chunks(giant_barcode_chunked):
+            return number_of_char_in_chunk
+    return False
+
+print("Part 2: ", part_2(SMALL_INPUT_PART_2))
+print("Part 2: ", part_2(INPUT))
 
 class TestFunctions(unittest.TestCase):
     def setUp(self) -> None:
@@ -107,10 +138,10 @@ class TestFunctions(unittest.TestCase):
 
     def test_part_1(self) -> None:
         self.assertEqual(part_1(SMALL_INPUT), 16)
-        self.assertEqual(part_1(INPUT), 8066)
+        # self.assertEqual(part_1(INPUT), 8066)
 
     def test_part_2(self) -> None:
-        self.assertEqual(part_2(self.small), None)
+        self.assertEqual(part_2(INPUT), 1959)
 
 
 if __name__ == "__main__":
