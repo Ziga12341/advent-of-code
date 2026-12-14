@@ -34,10 +34,6 @@ def is_valid_barcode(suggested_barcode: str, color_positions_in_barcode: list[tu
     return True
 
 
-def list_of_colors_permutations_in_barcode(set_of_colors_in_barcode: set[str], number_of_instructions: int = None) -> list[str]:
-    return ["".join(barcode) for barcode in permutations(set_of_colors_in_barcode, number_of_instructions)]
-
-
 # first version of solving first part (brute force),  check each combination and if not found increase number of instructions by 1
 def minimum_instructions_for_valid_barcode(barcode: str) -> int | bool:
     set_of_colors_in_barcode = colors_in_barcode(barcode)
@@ -58,7 +54,7 @@ def minimum_instructions_for_valid_barcode(barcode: str) -> int | bool:
 
 
 # first implementation of first part brute force solution
-def part_1(path: Path) -> int | str:
+def part_1_brute_force(path: Path) -> int | str:
     return sum(minimum_instructions_for_valid_barcode(barcode) for barcode in read_lines(path))
 
 
@@ -96,7 +92,8 @@ def chunk_barcode(giant_barcode: str, number_of_char_in_chunk: int) -> list[str]
 
 def part_2(path: Path) -> int | bool:
     one_giant_barcode = "".join(read_lines(path))
-    for number_of_char_in_chunk in range(1, len(one_giant_barcode)):
+    # fixing bug i mage the sam in part 1
+    for number_of_char_in_chunk in range(1, len(one_giant_barcode) + 1):
         giant_barcode_chunked = chunk_barcode(one_giant_barcode, number_of_char_in_chunk)
         if compare_barcodes_chunks(giant_barcode_chunked):
             return number_of_char_in_chunk
